@@ -7,7 +7,7 @@ const initialState = {count: 0};
 
 // useState的方式
 const initialCount = initialState.count;
-✨ const [count, setCount] = useState(initialCount);  // 将initialState中的count作为一个state
+🔥 const [count, setCount] = useState(initialCount);  // 将initialState中的count作为一个state
 // const [state, setState] = useState(initialState);  // 将整个initialState作为一个state
 
 // useReducer的方式
@@ -21,7 +21,7 @@ function reducer(state, action) {
       throw new Error();
   }
 }
-✨ const [state, dispatch] = useReducer(reducer, initialState, init); // init只在useReducer而非useState时使用，用来初始化 init(initialArg)， 默认为undefined
+🔥 const [state, dispatch] = useReducer(reducer, initialState, init); // init只在useReducer而非useState时使用，用来初始化 init(initialArg)， 默认为undefined
 ```
 两者很相似，可以认为useState只是修改store中的一个值，而useReducer支持修改整个store。（当然换个思路，也可以把整个store用来做useState的initialValue，在setState里做switch 达到useReducer的作用）
 
