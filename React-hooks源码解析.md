@@ -6,7 +6,8 @@
 const initialState = {count: 0};
 
 // useState的方式
-const [count, setCount] = useState(initialState.count);  // 将initialState中的count作为一个state
+const initialCount = initialState.count;
+const [count, setCount] = useState(initialCount);  // 将initialState中的count作为一个state
 // const [state, setState] = useState(initialState);  // 将整个initialState作为一个state
 
 // useReducer的方式
@@ -44,6 +45,14 @@ export function useState<S>(
   );
 }
 ```
-看useReducer的源码，可以认为是：
+useReducer返回`[state, dispatch]`，其中第二个参数dispatch是个function，它接受action -> 创建一个 update对象 `{action, next: null}` -> 将该update推送到`renderPhaseUpdates.quene`队尾。
 
-而useReducer返回的[workInProgressHook.memoizedState, dispatch]就可以作为useState的[count, setCount]。
+useState返回useReducer的返回，所以`setCount`也是个dispatch：
+```jsx
+// 结合上文的`basicStateReducer`
+// dispatch(action) 即 dispatch(0)，action不是函数，直接返回action
+<button onClick={() => setCount(initialCount)}>Reset</button>
+
+// dispatch(action) 即 dispatch(prevCount => prevCount + 1)，action是个函数，直接返回action(state) 即 action(count)
+<button onClick={() => setCount(prevCount => prevCount + 1)}> + </button>
+```
