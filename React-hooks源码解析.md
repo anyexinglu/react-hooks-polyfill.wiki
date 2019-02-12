@@ -5,11 +5,6 @@
 ```jsx
 const initialState = {count: 0};
 
-// useState的方式
-const initialCount = initialState.count;
-🔥 const [count, setCount] = useState(initialCount);  // 将initialState中的count作为一个state
-// const [state, setState] = useState(initialState);  // 将整个initialState作为一个state
-
 // useReducer的方式
 function reducer(state, action) {
   switch (action.type) {
@@ -22,6 +17,14 @@ function reducer(state, action) {
   }
 }
 🔥 const [state, dispatch] = useReducer(reducer, initialState, init); // init只在useReducer而非useState时使用，用来初始化 init(initialArg)， 默认为undefined
+
+// useState的方式
+🔥 const [count, setCount] = useState(initialState.count);
+// 等价于：
+function basicStateReducer (state, action) {
+  return typeof action === 'function' ? action(state) : action;
+}
+🔥 const [count, setCount] = useReducer(basicStateReducer, initialState.count);
 ```
 两者很相似，可以认为useState只是修改store中的一个值，而useReducer支持修改整个store。（当然换个思路，也可以把整个store用来做useState的initialValue，在setState里做switch 达到useReducer的作用）
 
@@ -53,6 +56,6 @@ useState返回useReducer的返回，所以`setCount`也是个dispatch：
 // dispatch(action) 即 dispatch(0)，action不是函数，直接返回action
 <button onClick={() => setCount(initialCount)}>Reset</button>
 
-// dispatch(action) 即 dispatch(prevCount => prevCount + 1)，action是个函数，直接返回action(state) 即 action(count)
+// dispatch(action) 即 dispatch(prevCount => prevCount + 1)，action是个函数，于是返回action(state) 即 action(count)
 <button onClick={() => setCount(prevCount => prevCount + 1)}> + </button>
 ```
