@@ -6,7 +6,7 @@
 const initialState = {count: 0};
 
 // useState的方式
-const [state, setState] = useState(initialState.count);  // 将initialState中的count作为一个state
+const [count, setCount] = useState(initialState.count);  // 将initialState中的count作为一个state
 // const [state, setState] = useState(initialState);  // 将整个initialState作为一个state
 
 // useReducer的方式
@@ -27,6 +27,7 @@ const [state, dispatch] = useReducer(reducer, initialState, init); // init只在
 接下来看源码进一步证实：
 ```jsx
 function basicStateReducer<S>(state: S, action: BasicStateAction<S>): S {
+  // 当action（在useState例子里，action就是setCount的参数）是函数时，得到新值为action(state)，否则为action
   return typeof action === 'function' ? action(state) : action;
 }
 
@@ -43,3 +44,6 @@ export function useState<S>(
   );
 }
 ```
+看useReducer的源码，可以认为是：
+
+而useReducer返回的[workInProgressHook.memoizedState, dispatch]就可以作为useState的[count, setCount]。
