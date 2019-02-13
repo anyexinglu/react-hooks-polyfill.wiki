@@ -20,7 +20,9 @@ function reducer(state, action) {
 
 // useState的方式
 🔥 const [count, setCount] = useState(initialState.count);
-// 等价于：
+```
+使用useState的部分，可以改用useReducer：
+```jsx
 function basicStateReducer (state, action) {
   return typeof action === 'function' ? action(state) : action;
 }
