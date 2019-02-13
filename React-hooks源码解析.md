@@ -1,4 +1,4 @@
-2018.2.13: 本文基于react v16.8.1源码（当前最新）
+2018.2.13: 本文基于react v16.8.1源码（当前最新：https://github.com/facebook/react/tree/v16.8.1/packages/react-reconciler）
 
 ## 理解 useState 与 useReducer
 
