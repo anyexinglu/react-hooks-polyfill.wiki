@@ -113,7 +113,7 @@ ReactFiberHooks整个文件，关于hooks部分只告诉我们：
   * mount阶段执行mountState/mountReducer，update阶段执行updateState/updateReducer
   * updateState复用了updateReducer（区别只是updateState将reducer设置为updateReducer）
   * mountState虽没直接复用mountReducer，但与之如出一辙（区别只是mountState将reducer设置为basicStateReducer）
-2. useReducer返回`[state, dispatch]`，其中第二个参数dispatch是个function，它接受action -> 创建一个 update对象 `{action, next: null}` -> 将该update推送到`renderPhaseUpdates.quene`队尾。
+2. useReducer返回`[state, dispatch]`，其中第二个参数dispatch是个function，它在 (1) render阶段：接受action -> 创建一个 update对象 `{action, next: null}` -> 将该update推送到`renderPhaseUpdates.quene`队尾。（2）commit阶段：挨个执行`renderPhaseUpdates.quene`队尾的update。
 
 3. useState返回useReducer的返回，也是`[a reducer state, an action dispatcher]`，所以`setCount`也是个dispatch：
 ```jsx
