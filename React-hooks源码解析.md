@@ -1,5 +1,8 @@
 2018.2.13: 本文基于react v16.8.1源码（当前最新：https://github.com/facebook/react/tree/v16.8.1/packages/react-reconciler）
 
+React 16.8开放了Hooks，让FunctionalComponent具有ClassComponent的功能。
+怎么做到的呢？分析源码
+
 ## 理解 useState 与 useReducer
 
 一、react源码中，useState是特殊的useReducer。
@@ -118,3 +121,9 @@ useState返回useReducer的返回，所以`setCount`也是个dispatch：
 由此，理解 useState 与 useReducer，只需要理解mountReducer & updateReducer。
 
 二、理解mountReducer & updateReducer
+
+
+
+## 推荐阅读
+
+- [React hooks: not magic, just arrays](https://medium.com/@ryardley/react-hooks-not-magic-just-arrays-cd4f1857236e)，中文翻译：[React hooks都是数组，没那么神秘](https://mp.weixin.qq.com/s/KPgGUjMjpTK3fA1Zjw5MNA)
