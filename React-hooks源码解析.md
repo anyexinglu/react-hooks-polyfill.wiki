@@ -38,17 +38,20 @@ function basicStateReducer (state, action) {
 接下来看源码进一步证实：
 （关键源码位于`packages/react-reconciler/src/ReactFiberHooks.js`）
 ```jsx
+// useState hook uses useReducer and it simply provides it with a pre-defined reducer handler
 function basicStateReducer<S>(state: S, action: BasicStateAction<S>): S {
   // 当action（在useState例子里，action就是setCount的参数）是函数时，得到新值为action(state)，否则为action
   return typeof action === 'function' ? action(state) : action;
 }
 
+// 每次state的update，都复用updateReducer
 function updateState<S>(
   initialState: (() => S) | S,
 ): [S, Dispatch<BasicStateAction<S>>] {
   return updateReducer(basicStateReducer, (initialState: any));
 }
 
+// mountState 极其类似 mountReducer
 function mountReducer<S, I, A>(
   reducer: (S, A) => S,
   initialArg: I,
@@ -104,13 +107,14 @@ function mountState<S>(
 }
 
 ```
-1. ReactFiberHooks整个文件，关于hooks部分只告诉我们：
+ReactFiberHooks整个文件，关于hooks部分只告诉我们：
+1. update / mount 阶段，use state和reducer的关系：
   * mount阶段执行mountState/mountReducer，update阶段执行updateState/updateReducer
-  * mountState虽没直接复用mountReducer，但与之如出一辙（区别只是mountState将reducer设置为basicStateReducer）
   * updateState复用了updateReducer（区别只是updateState将reducer设置为updateReducer）
+  * mountState虽没直接复用mountReducer，但与之如出一辙（区别只是mountState将reducer设置为basicStateReducer）
 2. useReducer返回`[state, dispatch]`，其中第二个参数dispatch是个function，它接受action -> 创建一个 update对象 `{action, next: null}` -> 将该update推送到`renderPhaseUpdates.quene`队尾。
 
-useState返回useReducer的返回，所以`setCount`也是个dispatch：
+3. useState返回useReducer的返回，也是`[a reducer state, an action dispatcher]`，所以`setCount`也是个dispatch：
 ```jsx
 // 结合上文的`basicStateReducer`
 // dispatch(action) 即 dispatch(0)，action不是函数，直接返回action
