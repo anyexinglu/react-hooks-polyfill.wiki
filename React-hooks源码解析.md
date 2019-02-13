@@ -28,7 +28,7 @@ function basicStateReducer (state, action) {
 }
 🔥 const [count, setCount] = useReducer(basicStateReducer, initialState.count);
 ```
-两者很相似，可以认为useState只是修改store中的一个值，而useReducer支持修改整个store。（当然换个思路，也可以把整个store用来做useState的initialValue，在setState里做switch 达到useReducer的作用）
+两者很相似，可以认为useState只是修改store中的一个值（如上是count），而useReducer支持修改整个store。（当然换个思路，也可以把整个store用来做useState的initialValue，在setState里做switch 达到useReducer的作用）
 
 接下来看源码进一步证实：
 （关键源码位于`packages/react-reconciler/src/ReactFiberHooks.js`）
