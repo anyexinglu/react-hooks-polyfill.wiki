@@ -93,11 +93,11 @@ function mountState<S>(
   // const queue = (hook.queue = {
   //   last: null,
   //   dispatch: null,
-    eagerReducer: basicStateReducer,
+       eagerReducer: basicStateReducer,
   //   eagerState: (initialState: any),
   // });
   // const dispatch: Dispatch<
-  //   BasicStateAction<S>,
+       BasicStateAction<S>,
   //   > = (queue.dispatch = (dispatchAction.bind(
   //     null,
   //     // Flow doesn't know this is non-null, but we do.
