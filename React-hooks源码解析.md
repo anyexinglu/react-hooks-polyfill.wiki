@@ -121,7 +121,7 @@ ReactFiberHooks整个文件，关于hooks部分只告诉我们：
 // dispatch(action) 即 dispatch(0)，action不是函数，直接返回action
 <button onClick={() => setCount(initialCount)}>Reset</button>
 
-// dispatch(action) 即 dispatch(prevCount => prevCount + 1)，action是个函数，于是返回action(state) 即 action(count)
+// dispatch(action) 即 dispatch(prevCount => prevCount + 1)，action是个函数，于是返回action(state) 即 action(count) 即 `count + 1`
 <button onClick={() => setCount(prevCount => prevCount + 1)}> + </button>
 ```
 由此，理解 useState 与 useReducer，只需要理解mountReducer & updateReducer。
