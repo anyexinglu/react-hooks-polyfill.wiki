@@ -115,3 +115,6 @@ useState返回useReducer的返回，所以`setCount`也是个dispatch：
 // dispatch(action) 即 dispatch(prevCount => prevCount + 1)，action是个函数，于是返回action(state) 即 action(count)
 <button onClick={() => setCount(prevCount => prevCount + 1)}> + </button>
 ```
+由此，理解 useState 与 useReducer，只需要理解mountReducer & updateReducer。
+
+二、理解mountReducer & updateReducer
