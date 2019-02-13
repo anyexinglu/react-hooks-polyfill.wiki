@@ -49,31 +49,6 @@ function updateState<S>(
   return updateReducer(basicStateReducer, (initialState: any));
 }
 
-function mountState<S>(
-  initialState: (() => S) | S,
-): [S, Dispatch<BasicStateAction<S>>] {
-  const hook = mountWorkInProgressHook();
-  if (typeof initialState === 'function') {
-    initialState = initialState();
-  }
-  hook.memoizedState = hook.baseState = initialState;
-  const queue = (hook.queue = {
-    last: null,
-    dispatch: null,
-    eagerReducer: basicStateReducer,
-    eagerState: (initialState: any),
-  });
-  const dispatch: Dispatch<
-    BasicStateAction<S>,
-  > = (queue.dispatch = (dispatchAction.bind(
-    null,
-    // Flow doesn't know this is non-null, but we do.
-    ((currentlyRenderingFiber: any): Fiber),
-    queue,
-  ): any));
-  return [hook.memoizedState, dispatch];
-}
-
 function mountReducer<S, I, A>(
   reducer: (S, A) => S,
   initialArg: I,
@@ -100,6 +75,32 @@ function mountReducer<S, I, A>(
     queue,
   ): any));
   return [hook.memoizedState, dispatch];
+}
+
+// 为方便diff，与mountReducer相同的部分都注释掉了，关注不同的即可。
+function mountState<S>(
+  initialState: (() => S) | S,
+): [S, Dispatch<BasicStateAction<S>>] {
+  // const hook = mountWorkInProgressHook();
+  if (typeof initialState === 'function') {
+    initialState = initialState();
+  }
+  // hook.memoizedState = hook.baseState = initialState;
+  // const queue = (hook.queue = {
+  //   last: null,
+  //   dispatch: null,
+    eagerReducer: basicStateReducer,
+  //   eagerState: (initialState: any),
+  // });
+  // const dispatch: Dispatch<
+  //   BasicStateAction<S>,
+  //   > = (queue.dispatch = (dispatchAction.bind(
+  //     null,
+  //     // Flow doesn't know this is non-null, but we do.
+  //     ((currentlyRenderingFiber: any): Fiber),
+  //     queue,
+  //   ): any));
+  // return [hook.memoizedState, dispatch];
 }
 
 ```
