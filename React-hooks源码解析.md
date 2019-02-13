@@ -26,7 +26,7 @@ function reducer(state, action) {
 // useState的方式
 🔥 const [count, setCount] = useState(initialState.count);
 ```
-使用useState的部分，可以改用useReducer：
+而使用useState的代码，其实可改为useReducer：
 ```jsx
 function basicStateReducer (state, action) {
   return typeof action === 'function' ? action(state) : action;
