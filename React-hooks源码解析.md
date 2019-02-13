@@ -1,6 +1,6 @@
 ## 理解 useState 与 useReducer
 
-1、react源码中，useState是特殊的useReducer。
+一、react源码中，useState是特殊的useReducer。
 我们比较一下两者的调用方式
 ```jsx
 const initialState = {count: 0};
@@ -29,26 +29,78 @@ function basicStateReducer (state, action) {
 两者很相似，可以认为useState只是修改store中的一个值，而useReducer支持修改整个store。（当然换个思路，也可以把整个store用来做useState的initialValue，在setState里做switch 达到useReducer的作用）
 
 接下来看源码进一步证实：
+（关键源码位于`packages/react-reconciler/src/ReactFiberHooks.js`）
 ```jsx
 function basicStateReducer<S>(state: S, action: BasicStateAction<S>): S {
   // 当action（在useState例子里，action就是setCount的参数）是函数时，得到新值为action(state)，否则为action
   return typeof action === 'function' ? action(state) : action;
 }
 
-export function useState<S>(
+function updateState<S>(
   initialState: (() => S) | S,
 ): [S, Dispatch<BasicStateAction<S>>] {
-  if (__DEV__) {
-    currentHookNameInDev = 'useState';
-  }
-  return useReducer(
-    basicStateReducer,
-    // useReducer has a special case to support lazy useState initializers
-    (initialState: any),
-  );
+  return updateReducer(basicStateReducer, (initialState: any));
 }
+
+function mountState<S>(
+  initialState: (() => S) | S,
+): [S, Dispatch<BasicStateAction<S>>] {
+  const hook = mountWorkInProgressHook();
+  if (typeof initialState === 'function') {
+    initialState = initialState();
+  }
+  hook.memoizedState = hook.baseState = initialState;
+  const queue = (hook.queue = {
+    last: null,
+    dispatch: null,
+    eagerReducer: basicStateReducer,
+    eagerState: (initialState: any),
+  });
+  const dispatch: Dispatch<
+    BasicStateAction<S>,
+  > = (queue.dispatch = (dispatchAction.bind(
+    null,
+    // Flow doesn't know this is non-null, but we do.
+    ((currentlyRenderingFiber: any): Fiber),
+    queue,
+  ): any));
+  return [hook.memoizedState, dispatch];
+}
+
+function mountReducer<S, I, A>(
+  reducer: (S, A) => S,
+  initialArg: I,
+  init?: I => S,
+): [S, Dispatch<A>] {
+  const hook = mountWorkInProgressHook();
+  let initialState;
+  if (init !== undefined) {
+    initialState = init(initialArg);
+  } else {
+    initialState = ((initialArg: any): S);
+  }
+  hook.memoizedState = hook.baseState = initialState;
+  const queue = (hook.queue = {
+    last: null,
+    dispatch: null,
+    eagerReducer: reducer,
+    eagerState: (initialState: any),
+  });
+  const dispatch: Dispatch<A> = (queue.dispatch = (dispatchAction.bind(
+    null,
+    // Flow doesn't know this is non-null, but we do.
+    ((currentlyRenderingFiber: any): Fiber),
+    queue,
+  ): any));
+  return [hook.memoizedState, dispatch];
+}
+
 ```
-useReducer返回`[state, dispatch]`，其中第二个参数dispatch是个function，它接受action -> 创建一个 update对象 `{action, next: null}` -> 将该update推送到`renderPhaseUpdates.quene`队尾。
+1. ReactFiberHooks整个文件，关于hooks部分只告诉我们：
+  * mount阶段执行mountState/mountReducer，update阶段执行updateState/updateReducer
+  * mountState虽没直接复用mountReducer，但与之如出一辙（区别只是mountState将reducer设置为basicStateReducer）
+  * updateState复用了updateReducer（区别只是updateState将reducer设置为updateReducer）
+2. useReducer返回`[state, dispatch]`，其中第二个参数dispatch是个function，它接受action -> 创建一个 update对象 `{action, next: null}` -> 将该update推送到`renderPhaseUpdates.quene`队尾。
 
 useState返回useReducer的返回，所以`setCount`也是个dispatch：
 ```jsx
