@@ -44,6 +44,7 @@ function basicStateReducer<S>(state: S, action: BasicStateAction<S>): S {
   return typeof action === 'function' ? action(state) : action;
 }
 
+// ----（1）updateState 与 updateReducer ----
 // 每次state的update，都复用updateReducer
 function updateState<S>(
   initialState: (() => S) | S,
@@ -51,7 +52,7 @@ function updateState<S>(
   return updateReducer(basicStateReducer, (initialState: any));
 }
 
-// mountState 极其类似 mountReducer
+// ----（2）mountState 与 mountReducer ----
 function mountReducer<S, I, A>(
   reducer: (S, A) => S,
   initialArg: I,
