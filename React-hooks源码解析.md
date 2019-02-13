@@ -1,3 +1,5 @@
+2018.2.13: 本文基于react v16.8.1源码（当前最新）
+
 ## 理解 useState 与 useReducer
 
 一、react源码中，useState是特殊的useReducer。
